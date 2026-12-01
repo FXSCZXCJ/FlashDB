@@ -38,18 +38,9 @@ fdb_err_t _fdb_init_ex(fdb_db_t db, const char *name, const char *path, fdb_db_t
         return FDB_NO_ERR;
     }
 
-    db->name = name;
-    db->type = type;
+    db->name      = name;
+    db->type      = type;
     db->user_data = user_data;
-
-#if FDB_USING_READ_CACHE
-    /* the cache serves the loading phases only: it is allocated while a database
-     * loads and never again afterwards, see fdb_read_cache.c. fdb_kvdb_init()
-     * opens that phase */
-    db->read_cache = NULL;
-    db->read_cache_sec = FDB_FAILED_ADDR;
-    db->read_cache_load = false;
-#endif
 
     if (db->file_mode) {
 #ifdef FDB_USING_FILE_MODE
@@ -120,18 +111,13 @@ void _fdb_init_finish(fdb_db_t db, fdb_err_t result)
         }
     } else if (!db->not_formatable) {
         FDB_INFO("Error: %s (%s@%s) is initialize fail (%d).\n", db->type == FDB_DB_TYPE_KV ? "KVDB" : "TSDB",
-                db->name, _fdb_db_path(db), (int)result);
+                 db->name, _fdb_db_path(db), (int)result);
     }
 }
 
 void _fdb_deinit(fdb_db_t db)
 {
     FDB_ASSERT(db);
-
-    /* the read cache never outlives the database it belongs to */
-#if FDB_USING_READ_CACHE
-    _fdb_read_cache_release(db);
-#endif
 
     if (db->init_ok) {
 #ifdef FDB_USING_FILE_MODE
@@ -160,8 +146,7 @@ const char *_fdb_db_path(fdb_db_t db)
 #else
         return NULL;
 #endif
-    }
-    else {
+    } else {
 #ifdef FDB_USING_FAL_MODE
         return db->storage.part->name;
 #else

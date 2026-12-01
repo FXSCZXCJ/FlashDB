@@ -13,12 +13,11 @@
 #include <stdlib.h>
 
 /* partition magic word */
-#define FAL_PART_MAGIC_WORD         0x45503130
-#define FAL_PART_MAGIC_WORD_H       0x4550L
-#define FAL_PART_MAGIC_WORD_L       0x3130L
+#define FAL_PART_MAGIC_WORD   0x45503130
+#define FAL_PART_MAGIC_WORD_H 0x4550L
+#define FAL_PART_MAGIC_WORD_L 0x3130L
 
-struct part_flash_info
-{
+struct part_flash_info {
     const struct fal_flash_dev *flash_dev;
 };
 
@@ -33,23 +32,23 @@ struct part_flash_info
 #error "You must defined FAL_PART_TABLE on 'fal_cfg.h'"
 #endif
 
-#ifdef __CC_ARM                        /* ARM Compiler */
-    #define SECTION(x)                 __attribute__((section(x)))
-    #define USED                       __attribute__((used))
-#elif defined (__IAR_SYSTEMS_ICC__)    /* for IAR Compiler */
-    #define SECTION(x)                 @ x
-    #define USED                       __root
-#elif defined (__GNUC__)               /* GNU GCC Compiler */
-    #define SECTION(x)                 __attribute__((section(x)))
-    #define USED                       __attribute__((used))
+#ifdef __CC_ARM /* ARM Compiler */
+#define SECTION(x) __attribute__((section(x)))
+#define USED       __attribute__((used))
+#elif defined(__IAR_SYSTEMS_ICC__) /* for IAR Compiler */
+#define SECTION(x) @x
+#define USED       __root
+#elif defined(__GNUC__) /* GNU GCC Compiler */
+#define SECTION(x) __attribute__((section(x)))
+#define USED       __attribute__((used))
 #else
-    #error not supported tool chain
+#error not supported tool chain
 #endif /* __CC_ARM */
-//USED static const struct fal_partition partition_table_def[] SECTION("FalPartTable") = FAL_PART_TABLE;
+// USED static const struct fal_partition partition_table_def[] SECTION("FalPartTable") = FAL_PART_TABLE;
 static const struct fal_partition partition_table_def[] = FAL_PART_TABLE;
-static const struct fal_partition *partition_table = NULL;
+static const struct fal_partition *partition_table      = NULL;
 /* partition and flash object information cache table */
-static struct part_flash_info part_flash_cache[sizeof(partition_table_def) / sizeof(partition_table_def[0])] = { 0 };
+static struct part_flash_info part_flash_cache[sizeof(partition_table_def) / sizeof(partition_table_def[0])] = {0};
 
 #else /* FAL_PART_HAS_TABLE_CFG */
 
@@ -62,11 +61,11 @@ static struct part_flash_info part_flash_cache[sizeof(partition_table_def) / siz
 #error "You must defined FAL_PART_TABLE_END_OFFSET on 'fal_cfg.h'"
 #endif
 
-static struct fal_partition *partition_table = NULL;
+static struct fal_partition *partition_table    = NULL;
 static struct part_flash_info *part_flash_cache = NULL;
 #endif /* FAL_PART_HAS_TABLE_CFG */
 
-static uint8_t init_ok = 0;
+static uint8_t init_ok            = 0;
 static size_t partition_table_len = 0;
 
 /**
@@ -78,27 +77,22 @@ void fal_show_part_table(void)
     size_t i, part_name_max = strlen(item1), flash_dev_name_max = strlen(item2);
     const struct fal_partition *part;
 
-    if (partition_table_len)
-    {
-        for (i = 0; i < partition_table_len; i++)
-        {
+    if (partition_table_len) {
+        for (i = 0; i < partition_table_len; i++) {
             part = &partition_table[i];
-            if (strlen(part->name) > part_name_max)
-            {
+            if (strlen(part->name) > part_name_max) {
                 part_name_max = strlen(part->name);
             }
-            if (strlen(part->flash_name) > flash_dev_name_max)
-            {
+            if (strlen(part->flash_name) > flash_dev_name_max) {
                 flash_dev_name_max = strlen(part->flash_name);
             }
         }
     }
-    log_i("==================== FAL partition table ====================");
-    log_i("| %-*.*s | %-*.*s |   offset   |    length  |", part_name_max, FAL_DEV_NAME_MAX, item1, flash_dev_name_max,
-            FAL_DEV_NAME_MAX, item2);
-    log_i("-------------------------------------------------------------");
-    for (i = 0; i < partition_table_len; i++)
-    {
+    fal_log_i("==================== FAL partition table ====================");
+    fal_log_i("| %-*.*s | %-*.*s |   offset   |    length  |", part_name_max, FAL_DEV_NAME_MAX, item1, flash_dev_name_max,
+              FAL_DEV_NAME_MAX, item2);
+    fal_log_i("-------------------------------------------------------------");
+    for (i = 0; i < partition_table_len; i++) {
 
 #ifdef FAL_PART_HAS_TABLE_CFG
         part = &partition_table[i];
@@ -106,10 +100,10 @@ void fal_show_part_table(void)
         part = &partition_table[partition_table_len - i - 1];
 #endif
 
-        log_i("| %-*.*s | %-*.*s | 0x%08lx | 0x%08x |", part_name_max, FAL_DEV_NAME_MAX, part->name, flash_dev_name_max,
-                FAL_DEV_NAME_MAX, part->flash_name, part->offset, part->len);
+        fal_log_i("| %-*.*s | %-*.*s | 0x%08lx | 0x%08x |", part_name_max, FAL_DEV_NAME_MAX, part->name, flash_dev_name_max,
+                  FAL_DEV_NAME_MAX, part->flash_name, part->offset, part->len);
     }
-    log_i("=============================================================");
+    fal_log_i("=============================================================");
 }
 
 static int check_and_update_part_cache(const struct fal_partition *table, size_t len)
@@ -118,31 +112,26 @@ static int check_and_update_part_cache(const struct fal_partition *table, size_t
     size_t i;
 
 #ifndef FAL_PART_HAS_TABLE_CFG
-    if (part_flash_cache)
-    {
+    if (part_flash_cache) {
         FAL_FREE(part_flash_cache);
     }
     part_flash_cache = FAL_MALLOC(len * sizeof(struct part_flash_info));
-    if (part_flash_cache == NULL)
-    {
-        log_e("Initialize failed! No memory for partition table cache");
+    if (part_flash_cache == NULL) {
+        fal_log_e("Initialize failed! No memory for partition table cache");
         return -2;
     }
 #endif
 
-    for (i = 0; i < len; i++)
-    {
+    for (i = 0; i < len; i++) {
         flash_dev = fal_flash_device_find(table[i].flash_name);
-        if (flash_dev == NULL)
-        {
-            log_d("Warning: Do NOT found the flash device(%s).", table[i].flash_name);
+        if (flash_dev == NULL) {
+            fal_log_d("Warning: Do NOT found the flash device(%s).", table[i].flash_name);
             continue;
         }
 
-        if (table[i].offset >= (long)flash_dev->len)
-        {
-            log_e("Initialize failed! Partition(%s) offset address(%ld) out of flash bound(<%d).",
-                    table[i].name, table[i].offset, flash_dev->len);
+        if (table[i].offset >= (long)flash_dev->len) {
+            fal_log_e("Initialize failed! Partition(%s) offset address(%ld) out of flash bound(<%d).",
+                      table[i].name, table[i].offset, flash_dev->len);
             partition_table_len = 0;
 
             return -1;
@@ -162,13 +151,12 @@ static int check_and_update_part_cache(const struct fal_partition *table, size_t
 int fal_partition_init(void)
 {
 
-    if (init_ok)
-    {
+    if (init_ok) {
         return partition_table_len;
     }
 
 #ifdef FAL_PART_HAS_TABLE_CFG
-    partition_table = &partition_table_def[0];
+    partition_table     = &partition_table_def[0];
     partition_table_len = sizeof(partition_table_def) / sizeof(partition_table_def[0]);
 #else
     /* load partition table from the end address FAL_PART_TABLE_END_OFFSET, error return 0 */
@@ -181,24 +169,21 @@ int fal_partition_init(void)
     const struct fal_flash_dev *flash_dev = NULL;
 
     flash_dev = fal_flash_device_find(FAL_PART_TABLE_FLASH_DEV_NAME);
-    if (flash_dev == NULL)
-    {
-        log_e("Initialize failed! Flash device (%s) NOT found.", FAL_PART_TABLE_FLASH_DEV_NAME);
+    if (flash_dev == NULL) {
+        fal_log_e("Initialize failed! Flash device (%s) NOT found.", FAL_PART_TABLE_FLASH_DEV_NAME);
         goto _exit;
     }
 
     /* check partition table offset address */
-    if (part_table_offset < 0 || part_table_offset >= (long) flash_dev->len)
-    {
-        log_e("Setting partition table end offset address(%ld) out of flash bound(<%d).", part_table_offset, flash_dev->len);
+    if (part_table_offset < 0 || part_table_offset >= (long)flash_dev->len) {
+        fal_log_e("Setting partition table end offset address(%ld) out of flash bound(<%d).", part_table_offset, flash_dev->len);
         goto _exit;
     }
 
     table_item_size = sizeof(struct fal_partition);
-    new_part = (fal_partition_t)FAL_MALLOC(table_item_size);
-    if (new_part == NULL)
-    {
-        log_e("Initialize failed! No memory for table buffer.");
+    new_part        = (fal_partition_t)FAL_MALLOC(table_item_size);
+    if (new_part == NULL) {
+        fal_log_e("Initialize failed! No memory for table buffer.");
         goto _exit;
     }
 
@@ -207,48 +192,34 @@ int fal_partition_init(void)
         uint8_t read_buf[64];
 
         part_table_offset -= sizeof(read_buf);
-        while (part_table_offset >= 0)
-        {
-            if (flash_dev->ops.read(part_table_offset, read_buf, sizeof(read_buf)) > 0)
-            {
+        while (part_table_offset >= 0) {
+            if (flash_dev->ops.read(part_table_offset, read_buf, sizeof(read_buf)) > 0) {
                 /* find magic word in read buf */
-                for (i = 0; i < sizeof(read_buf) - sizeof(read_magic_word) + 1; i++)
-                {
+                for (i = 0; i < sizeof(read_buf) - sizeof(read_magic_word) + 1; i++) {
                     read_magic_word = read_buf[0 + i] + (read_buf[1 + i] << 8) + (read_buf[2 + i] << 16) + (read_buf[3 + i] << 24);
-                    if (read_magic_word == ((FAL_PART_MAGIC_WORD_H << 16) + FAL_PART_MAGIC_WORD_L))
-                    {
+                    if (read_magic_word == ((FAL_PART_MAGIC_WORD_H << 16) + FAL_PART_MAGIC_WORD_L)) {
                         part_table_find_ok = 1;
                         part_table_offset += i;
-                        log_d("Find the partition table on '%s' offset @0x%08lx.", FAL_PART_TABLE_FLASH_DEV_NAME,
-                                part_table_offset);
+                        fal_log_d("Find the partition table on '%s' offset @0x%08lx.", FAL_PART_TABLE_FLASH_DEV_NAME,
+                                  part_table_offset);
                         break;
                     }
                 }
-            }
-            else
-            {
+            } else {
                 /* read failed */
                 break;
             }
 
-            if (part_table_find_ok)
-            {
+            if (part_table_find_ok) {
                 break;
-            }
-            else
-            {
+            } else {
                 /* calculate next read buf position */
-                if (part_table_offset >= (long)sizeof(read_buf))
-                {
+                if (part_table_offset >= (long)sizeof(read_buf)) {
                     part_table_offset -= sizeof(read_buf);
                     part_table_offset += (sizeof(read_magic_word) - 1);
-                }
-                else if (part_table_offset != 0)
-                {
+                } else if (part_table_offset != 0) {
                     part_table_offset = 0;
-                }
-                else
-                {
+                } else {
                     /* find failed */
                     break;
                 }
@@ -257,26 +228,22 @@ int fal_partition_init(void)
     }
 
     /* load partition table */
-    while (part_table_find_ok)
-    {
+    while (part_table_find_ok) {
         memset(new_part, 0x00, table_num);
-        if (flash_dev->ops.read(part_table_offset - table_item_size * (table_num), (uint8_t *) new_part,
-                table_item_size) < 0)
-        {
-            log_e("Initialize failed! Flash device (%s) read error!", flash_dev->name);
+        if (flash_dev->ops.read(part_table_offset - table_item_size * (table_num), (uint8_t *)new_part,
+                                table_item_size) < 0) {
+            fal_log_e("Initialize failed! Flash device (%s) read error!", flash_dev->name);
             table_num = 0;
             break;
         }
 
-        if (new_part->magic_word != ((FAL_PART_MAGIC_WORD_H << 16) + FAL_PART_MAGIC_WORD_L))
-        {
+        if (new_part->magic_word != ((FAL_PART_MAGIC_WORD_H << 16) + FAL_PART_MAGIC_WORD_L)) {
             break;
         }
 
-        partition_table = (fal_partition_t) FAL_REALLOC(partition_table, table_item_size * (table_num + 1));
-        if (partition_table == NULL)
-        {
-            log_e("Initialize failed! No memory for partition table");
+        partition_table = (fal_partition_t)FAL_REALLOC(partition_table, table_item_size * (table_num + 1));
+        if (partition_table == NULL) {
+            fal_log_e("Initialize failed! No memory for partition table");
             table_num = 0;
             break;
         }
@@ -286,21 +253,17 @@ int fal_partition_init(void)
         table_num++;
     };
 
-    if (table_num == 0)
-    {
-        log_e("Partition table NOT found on flash: %s (len: %d) from offset: 0x%08x.", FAL_PART_TABLE_FLASH_DEV_NAME,
-                FAL_DEV_NAME_MAX, FAL_PART_TABLE_END_OFFSET);
+    if (table_num == 0) {
+        fal_log_e("Partition table NOT found on flash: %s (len: %d) from offset: 0x%08x.", FAL_PART_TABLE_FLASH_DEV_NAME,
+                  FAL_DEV_NAME_MAX, FAL_PART_TABLE_END_OFFSET);
         goto _exit;
-    }
-    else
-    {
+    } else {
         partition_table_len = table_num;
     }
 #endif /* FAL_PART_HAS_TABLE_CFG */
 
     /* check the partition table device exists */
-    if (check_and_update_part_cache(partition_table, partition_table_len) != 0)
-    {
+    if (check_and_update_part_cache(partition_table, partition_table_len) != 0) {
         goto _exit;
     }
 
@@ -313,8 +276,7 @@ _exit:
 #endif
 
 #ifndef FAL_PART_HAS_TABLE_CFG
-    if (new_part)
-    {
+    if (new_part) {
         FAL_FREE(new_part);
     }
 #endif /* !FAL_PART_HAS_TABLE_CFG */
@@ -336,10 +298,8 @@ const struct fal_partition *fal_partition_find(const char *name)
 
     size_t i;
 
-    for (i = 0; i < partition_table_len; i++)
-    {
-        if (!strcmp(name, partition_table[i].name))
-        {
+    for (i = 0; i < partition_table_len; i++) {
+        if (!strcmp(name, partition_table[i].name)) {
             return &partition_table[i];
         }
     }
@@ -387,7 +347,7 @@ void fal_set_partition_table_temp(struct fal_partition *table, size_t len)
     check_and_update_part_cache(table, len);
 
     partition_table_len = len;
-    partition_table = table;
+    partition_table     = table;
 }
 
 /**
@@ -403,29 +363,26 @@ void fal_set_partition_table_temp(struct fal_partition *table, size_t len)
  */
 int fal_partition_read(const struct fal_partition *part, uint32_t addr, uint8_t *buf, size_t size)
 {
-    int ret = 0;
+    int ret                               = 0;
     const struct fal_flash_dev *flash_dev = NULL;
 
     assert(part);
     assert(buf);
 
-    if (addr + size > part->len)
-    {
-        log_e("Partition read error! Partition address out of bound.");
+    if (addr + size > part->len) {
+        fal_log_e("Partition read error! Partition address out of bound.");
         return -1;
     }
 
     flash_dev = flash_device_find_by_part(part);
-    if (flash_dev == NULL)
-    {
-        log_e("Partition read error! Don't found flash device(%s) of the partition(%s).", part->flash_name, part->name);
+    if (flash_dev == NULL) {
+        fal_log_e("Partition read error! Don't found flash device(%s) of the partition(%s).", part->flash_name, part->name);
         return -1;
     }
 
     ret = flash_dev->ops.read(part->offset + addr, buf, size);
-    if (ret < 0)
-    {
-        log_e("Partition read error! Flash device(%s) read error!", part->flash_name);
+    if (ret < 0) {
+        fal_log_e("Partition read error! Flash device(%s) read error!", part->flash_name);
     }
 
     return ret;
@@ -444,29 +401,26 @@ int fal_partition_read(const struct fal_partition *part, uint32_t addr, uint8_t 
  */
 int fal_partition_write(const struct fal_partition *part, uint32_t addr, const uint8_t *buf, size_t size)
 {
-    int ret = 0;
+    int ret                               = 0;
     const struct fal_flash_dev *flash_dev = NULL;
 
     assert(part);
     assert(buf);
 
-    if (addr + size > part->len)
-    {
-        log_e("Partition write error! Partition address out of bound.");
+    if (addr + size > part->len) {
+        fal_log_e("Partition write error! Partition address out of bound.");
         return -1;
     }
 
     flash_dev = flash_device_find_by_part(part);
-    if (flash_dev == NULL)
-    {
-        log_e("Partition write error!  Don't found flash device(%s) of the partition(%s).", part->flash_name, part->name);
+    if (flash_dev == NULL) {
+        fal_log_e("Partition write error!  Don't found flash device(%s) of the partition(%s).", part->flash_name, part->name);
         return -1;
     }
 
     ret = flash_dev->ops.write(part->offset + addr, buf, size);
-    if (ret < 0)
-    {
-        log_e("Partition write error! Flash device(%s) write error!", part->flash_name);
+    if (ret < 0) {
+        fal_log_e("Partition write error! Flash device(%s) write error!", part->flash_name);
     }
 
     return ret;
@@ -484,28 +438,25 @@ int fal_partition_write(const struct fal_partition *part, uint32_t addr, const u
  */
 int fal_partition_erase(const struct fal_partition *part, uint32_t addr, size_t size)
 {
-    int ret = 0;
+    int ret                               = 0;
     const struct fal_flash_dev *flash_dev = NULL;
 
     assert(part);
 
-    if (addr + size > part->len)
-    {
-        log_e("Partition erase error! Partition address out of bound.");
+    if (addr + size > part->len) {
+        fal_log_e("Partition erase error! Partition address out of bound.");
         return -1;
     }
 
     flash_dev = flash_device_find_by_part(part);
-    if (flash_dev == NULL)
-    {
-        log_e("Partition erase error! Don't found flash device(%s) of the partition(%s).", part->flash_name, part->name);
+    if (flash_dev == NULL) {
+        fal_log_e("Partition erase error! Don't found flash device(%s) of the partition(%s).", part->flash_name, part->name);
         return -1;
     }
 
     ret = flash_dev->ops.erase(part->offset + addr, size);
-    if (ret < 0)
-    {
-        log_e("Partition erase error! Flash device(%s) erase error!", part->flash_name);
+    if (ret < 0) {
+        fal_log_e("Partition erase error! Flash device(%s) erase error!", part->flash_name);
     }
 
     return ret;

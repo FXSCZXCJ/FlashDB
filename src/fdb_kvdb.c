@@ -18,8 +18,8 @@
 
 #define FDB_LOG_TAG "[kv]"
 /* rewrite log prefix */
-#undef  FDB_LOG_PREFIX2
-#define FDB_LOG_PREFIX2()                         FDB_PRINT("[%s][%s] ", db_name(db), _fdb_db_path((fdb_db_t)db))
+#undef FDB_LOG_PREFIX2
+#define FDB_LOG_PREFIX2() FDB_PRINT("[%s][%s] ", db_name(db), _fdb_db_path((fdb_db_t)db))
 
 #if defined(FDB_USING_KVDB)
 
@@ -32,25 +32,25 @@
 #endif
 
 /* magic word(`F`, `D`, `B`, `1`) */
-#define SECTOR_MAGIC_WORD                        0x30424446
+#define SECTOR_MAGIC_WORD 0x30424446
 /* magic word(`K`, `V`, `0`, `0`) */
-#define KV_MAGIC_WORD                            0x3030564B
+#define KV_MAGIC_WORD 0x3030564B
 /* GC minimum number of empty sectors. GC will using at least 1 empty sector. */
-#define GC_MIN_EMPTY_SEC_NUM                     1
+#define GC_MIN_EMPTY_SEC_NUM 1
 
 /* the sector remain threshold before full status */
 #ifndef FDB_SEC_REMAIN_THRESHOLD
-#define FDB_SEC_REMAIN_THRESHOLD                  (KV_HDR_DATA_SIZE + FDB_KV_NAME_MAX)
+#define FDB_SEC_REMAIN_THRESHOLD (KV_HDR_DATA_SIZE + FDB_KV_NAME_MAX)
 #endif
 
 /* the total remain empty sector threshold before GC */
 #ifndef FDB_GC_EMPTY_SEC_THRESHOLD
-#define FDB_GC_EMPTY_SEC_THRESHOLD                1
+#define FDB_GC_EMPTY_SEC_THRESHOLD 1
 #endif
 
 /* the string KV value buffer size for legacy fdb_get_kv(db, ) function */
 #ifndef FDB_STR_KV_VALUE_MAX_SIZE
-#define FDB_STR_KV_VALUE_MAX_SIZE                128
+#define FDB_STR_KV_VALUE_MAX_SIZE 128
 #endif
 
 #if FDB_KV_CACHE_TABLE_SIZE > 0xFFFF
@@ -58,76 +58,76 @@
 #endif
 
 /* the sector is not combined value */
-#if (FDB_BYTE_ERASED  == 0xFF)
-#define SECTOR_NOT_COMBINED                      0xFFFFFFFF
-#define SECTOR_COMBINED                          0x00000000
+#if (FDB_BYTE_ERASED == 0xFF)
+#define SECTOR_NOT_COMBINED 0xFFFFFFFF
+#define SECTOR_COMBINED     0x00000000
 #else
-#define SECTOR_NOT_COMBINED                      0x00000000
-#define SECTOR_COMBINED                          0xFFFFFFFF
+#define SECTOR_NOT_COMBINED 0x00000000
+#define SECTOR_COMBINED     0xFFFFFFFF
 #endif
 /* the next address is get failed */
-#define FAILED_ADDR                              0xFFFFFFFF
+#define FAILED_ADDR          0xFFFFFFFF
 
-#define KV_STATUS_TABLE_SIZE                     FDB_STATUS_TABLE_SIZE(FDB_KV_STATUS_NUM)
+#define KV_STATUS_TABLE_SIZE FDB_STATUS_TABLE_SIZE(FDB_KV_STATUS_NUM)
 
-#define SECTOR_NUM                               (db_max_size(db) / db_sec_size(db))
+#define SECTOR_NUM           (db_max_size(db) / db_sec_size(db))
 
-#define SECTOR_HDR_DATA_SIZE                     (FDB_WG_ALIGN(sizeof(struct sector_hdr_data)))
-#define SECTOR_STORE_OFFSET                      ((unsigned long)(&((struct sector_hdr_data *)0)->status_table.store))
-#define SECTOR_DIRTY_OFFSET                      ((unsigned long)(&((struct sector_hdr_data *)0)->status_table.dirty))
-#define SECTOR_MAGIC_OFFSET                      ((unsigned long)(&((struct sector_hdr_data *)0)->magic))
-#define KV_HDR_DATA_SIZE                         (FDB_WG_ALIGN(sizeof(struct kv_hdr_data)))
-#define KV_MAGIC_OFFSET                          ((unsigned long)(&((struct kv_hdr_data *)0)->magic))
-#define KV_LEN_OFFSET                            ((unsigned long)(&((struct kv_hdr_data *)0)->len))
-#define KV_NAME_LEN_OFFSET                       ((unsigned long)(&((struct kv_hdr_data *)0)->name_len))
+#define SECTOR_HDR_DATA_SIZE (FDB_WG_ALIGN(sizeof(struct sector_hdr_data)))
+#define SECTOR_STORE_OFFSET  ((unsigned long)(&((struct sector_hdr_data *)0)->status_table.store))
+#define SECTOR_DIRTY_OFFSET  ((unsigned long)(&((struct sector_hdr_data *)0)->status_table.dirty))
+#define SECTOR_MAGIC_OFFSET  ((unsigned long)(&((struct sector_hdr_data *)0)->magic))
+#define KV_HDR_DATA_SIZE     (FDB_WG_ALIGN(sizeof(struct kv_hdr_data)))
+#define KV_MAGIC_OFFSET      ((unsigned long)(&((struct kv_hdr_data *)0)->magic))
+#define KV_LEN_OFFSET        ((unsigned long)(&((struct kv_hdr_data *)0)->len))
+#define KV_NAME_LEN_OFFSET   ((unsigned long)(&((struct kv_hdr_data *)0)->name_len))
 
-#define db_name(db)                              (((fdb_db_t)db)->name)
-#define db_init_ok(db)                           (((fdb_db_t)db)->init_ok)
-#define db_sec_size(db)                          (((fdb_db_t)db)->sec_size)
-#define db_max_size(db)                          (((fdb_db_t)db)->max_size)
-#define db_oldest_addr(db)                       (((fdb_db_t)db)->oldest_addr)
+#define db_name(db)          (((fdb_db_t)db)->name)
+#define db_init_ok(db)       (((fdb_db_t)db)->init_ok)
+#define db_sec_size(db)      (((fdb_db_t)db)->sec_size)
+#define db_max_size(db)      (((fdb_db_t)db)->max_size)
+#define db_oldest_addr(db)   (((fdb_db_t)db)->oldest_addr)
 
-#define db_lock(db)                                                            \
-    do {                                                                       \
-        if (((fdb_db_t)db)->lock) ((fdb_db_t)db)->lock((fdb_db_t)db);          \
-    } while(0);
+#define db_lock(db)                                                   \
+    do {                                                              \
+        if (((fdb_db_t)db)->lock) ((fdb_db_t)db)->lock((fdb_db_t)db); \
+    } while (0);
 
-#define db_unlock(db)                                                          \
-    do {                                                                       \
-        if (((fdb_db_t)db)->unlock) ((fdb_db_t)db)->unlock((fdb_db_t)db);      \
-    } while(0);
+#define db_unlock(db)                                                     \
+    do {                                                                  \
+        if (((fdb_db_t)db)->unlock) ((fdb_db_t)db)->unlock((fdb_db_t)db); \
+    } while (0);
 
-#define VER_NUM_KV_NAME                         "__ver_num__"
+#define VER_NUM_KV_NAME "__ver_num__"
 
 struct sector_hdr_data {
     struct {
-        uint8_t store[FDB_STORE_STATUS_TABLE_SIZE];  /**< sector store status @see fdb_sector_store_status_t */
-        uint8_t dirty[FDB_DIRTY_STATUS_TABLE_SIZE];  /**< sector dirty status @see fdb_sector_dirty_status_t */
+        uint8_t store[FDB_STORE_STATUS_TABLE_SIZE]; /**< sector store status @see fdb_sector_store_status_t */
+        uint8_t dirty[FDB_DIRTY_STATUS_TABLE_SIZE]; /**< sector dirty status @see fdb_sector_dirty_status_t */
     } status_table;
-    uint32_t magic;                              /**< magic word(`E`, `F`, `4`, `0`) */
-    uint32_t combined;                           /**< the combined next sector number, default: not combined */
+    uint32_t magic;    /**< magic word(`E`, `F`, `4`, `0`) */
+    uint32_t combined; /**< the combined next sector number, default: not combined */
     uint32_t reserved;
 #if (FDB_WRITE_GRAN == 64) || (FDB_WRITE_GRAN == 128)
-    uint8_t padding[4];                          /**< align padding for 64bit and 128bit write granularity */
+    uint8_t padding[4]; /**< align padding for 64bit and 128bit write granularity */
 #elif (FDB_WRITE_GRAN == 256)
-    uint8_t padding[20];                         /**< align padding for 256bit write granularity */
+    uint8_t padding[20]; /**< align padding for 256bit write granularity */
 #endif
 };
 typedef struct sector_hdr_data *sector_hdr_data_t;
 
 struct kv_hdr_data {
-    uint8_t status_table[KV_STATUS_TABLE_SIZE];  /**< KV node status, @see fdb_kv_status_t */
-    uint32_t magic;                              /**< magic word(`K`, `V`, `0`, `0`) */
-    uint32_t len;                                /**< KV node total length (header + name + value), must align by FDB_WRITE_GRAN */
-    uint32_t crc32;                              /**< KV node crc32(name_len + data_len + name + value) */
-    uint8_t name_len;                            /**< name length */
-    uint32_t value_len;                          /**< value length */
+    uint8_t status_table[KV_STATUS_TABLE_SIZE]; /**< KV node status, @see fdb_kv_status_t */
+    uint32_t magic;                             /**< magic word(`K`, `V`, `0`, `0`) */
+    uint32_t len;                               /**< KV node total length (header + name + value), must align by FDB_WRITE_GRAN */
+    uint32_t crc32;                             /**< KV node crc32(name_len + data_len + name + value) */
+    uint8_t name_len;                           /**< name length */
+    uint32_t value_len;                         /**< value length */
 #if (FDB_WRITE_GRAN == 64)
-    uint8_t padding[4];                          /**< align padding for 64bit write granularity */
+    uint8_t padding[4]; /**< align padding for 64bit write granularity */
 #elif (FDB_WRITE_GRAN == 128)
-    uint8_t padding[12];                          /**< align padding for 128bit write granularity */
+    uint8_t padding[12]; /**< align padding for 128bit write granularity */
 #elif (FDB_WRITE_GRAN == 256)
-    uint8_t padding[15];                          /**< align padding for 256bit write granularity */
+    uint8_t padding[15]; /**< align padding for 256bit write granularity */
 #endif
 };
 typedef struct kv_hdr_data *kv_hdr_data_t;
@@ -192,7 +192,7 @@ static void update_sector_empty_addr_cache(fdb_kvdb_t db, uint32_t sec_addr, uin
     kv_sec_info_t sector = get_sector_from_cache(db, sec_addr);
     if (sector) {
         sector->empty_kv = empty_addr;
-        sector->remain = db_sec_size(db) - (sector->empty_kv - sector->addr);
+        sector->remain   = db_sec_size(db) - (sector->empty_kv - sector->addr);
     }
 }
 
@@ -207,7 +207,7 @@ static void update_sector_status_store_cache(fdb_kvdb_t db, uint32_t sec_addr, f
 static void update_kv_cache(fdb_kvdb_t db, const char *name, size_t name_len, uint32_t addr)
 {
     size_t i, empty_index = FDB_KV_CACHE_TABLE_SIZE, min_activity_index = FDB_KV_CACHE_TABLE_SIZE;
-    uint16_t name_crc = (uint16_t) (fdb_calc_crc32(0, name, name_len) >> 16), min_activity = 0xFFFF;
+    uint16_t name_crc = (uint16_t)(fdb_calc_crc32(0, name, name_len) >> 16), min_activity = 0xFFFF;
 
     for (i = 0; i < FDB_KV_CACHE_TABLE_SIZE; i++) {
         if (addr != FDB_DATA_UNUSED) {
@@ -223,25 +223,25 @@ static void update_kv_cache(fdb_kvdb_t db, const char *name, size_t name_len, ui
                 }
                 if (db->kv_cache_table[i].active < min_activity) {
                     min_activity_index = i;
-                    min_activity = db->kv_cache_table[i].active;
+                    min_activity       = db->kv_cache_table[i].active;
                 }
             }
         } else if (db->kv_cache_table[i].name_crc == name_crc) {
             /* delete the KV */
-            db->kv_cache_table[i].addr = FDB_DATA_UNUSED;
+            db->kv_cache_table[i].addr   = FDB_DATA_UNUSED;
             db->kv_cache_table[i].active = 0;
             return;
         }
     }
     /* add the KV to cache, using LRU (Least Recently Used) like algorithm */
     if (empty_index < FDB_KV_CACHE_TABLE_SIZE) {
-        db->kv_cache_table[empty_index].addr = addr;
+        db->kv_cache_table[empty_index].addr     = addr;
         db->kv_cache_table[empty_index].name_crc = name_crc;
-        db->kv_cache_table[empty_index].active = FDB_KV_CACHE_TABLE_SIZE;
+        db->kv_cache_table[empty_index].active   = FDB_KV_CACHE_TABLE_SIZE;
     } else if (min_activity_index < FDB_KV_CACHE_TABLE_SIZE) {
-        db->kv_cache_table[min_activity_index].addr = addr;
+        db->kv_cache_table[min_activity_index].addr     = addr;
         db->kv_cache_table[min_activity_index].name_crc = name_crc;
-        db->kv_cache_table[min_activity_index].active = FDB_KV_CACHE_TABLE_SIZE;
+        db->kv_cache_table[min_activity_index].active   = FDB_KV_CACHE_TABLE_SIZE;
     }
 }
 
@@ -251,18 +251,13 @@ static void update_kv_cache(fdb_kvdb_t db, const char *name, size_t name_len, ui
 static bool get_kv_from_cache(fdb_kvdb_t db, const char *name, size_t name_len, uint32_t *addr)
 {
     size_t i;
-    uint16_t name_crc = (uint16_t) (fdb_calc_crc32(0, name, name_len) >> 16);
+    uint16_t name_crc = (uint16_t)(fdb_calc_crc32(0, name, name_len) >> 16);
 
     for (i = 0; i < FDB_KV_CACHE_TABLE_SIZE; i++) {
         if ((db->kv_cache_table[i].addr != FDB_DATA_UNUSED) && (db->kv_cache_table[i].name_crc == name_crc)) {
-            char saved_name[FDB_KV_NAME_MAX] = { 0 };
+            char saved_name[FDB_KV_NAME_MAX] = {0};
             /* read the KV name in flash */
-            if (_fdb_flash_read((fdb_db_t)db, db->kv_cache_table[i].addr + KV_HDR_DATA_SIZE,
-                    (uint32_t *) saved_name, FDB_KV_NAME_MAX) != FDB_NO_ERR) {
-                db->kv_cache_table[i].addr = FDB_DATA_UNUSED;
-                db->kv_cache_table[i].active = 0;
-                continue;
-            }
+            _fdb_flash_read((fdb_db_t)db, db->kv_cache_table[i].addr + KV_HDR_DATA_SIZE, (uint32_t *)saved_name, FDB_KV_NAME_MAX);
             if (!strncmp(name, saved_name, name_len)) {
                 *addr = db->kv_cache_table[i].addr;
                 if (db->kv_cache_table[i].active >= 0xFFFF - FDB_KV_CACHE_TABLE_SIZE) {
@@ -297,12 +292,12 @@ static uint32_t find_next_kv_addr(fdb_kvdb_t db, uint32_t start, uint32_t end)
 #endif /* FDB_KV_USING_CACHE */
 
     for (; start < end && start + sizeof(buf) < end; start += (sizeof(buf) - sizeof(uint32_t))) {
-        if (_fdb_flash_read((fdb_db_t)db, start, (uint32_t *) buf, sizeof(buf)) != FDB_NO_ERR)
+        if (_fdb_flash_read((fdb_db_t)db, start, (uint32_t *)buf, sizeof(buf)) != FDB_NO_ERR)
             return FAILED_ADDR;
         for (i = 0; i < sizeof(buf) - sizeof(uint32_t) && start + i < end; i++) {
-#ifndef FDB_BIG_ENDIAN            /* Little Endian Order */
+#ifndef FDB_BIG_ENDIAN /* Little Endian Order */
             magic = buf[i] + ((uint32_t)buf[i + 1] << 8) + ((uint32_t)buf[i + 2] << 16) + ((uint32_t)buf[i + 3] << 24);
-#else                       /* Big Endian Order */
+#else /* Big Endian Order */
             magic = buf[i + 3] + ((uint32_t)buf[i + 2] << 8) + ((uint32_t)buf[i + 1] << 16) + ((uint32_t)buf[i] << 24);
 #endif
             if (magic == KV_MAGIC_WORD && (start + i - KV_MAGIC_OFFSET) >= start_bak) {
@@ -338,7 +333,7 @@ static uint32_t get_next_kv_addr(fdb_kvdb_t db, kv_sec_info_t sector, fdb_kv_t p
             addr = find_next_kv_addr(db, addr, sector->addr + db_sec_size(db) - SECTOR_HDR_DATA_SIZE);
 
             if (addr == FAILED_ADDR || addr > sector->addr + db_sec_size(db) || pre_kv->len == 0) {
-                //TODO Sector continuous mode
+                // TODO Sector continuous mode
                 return FAILED_ADDR;
             }
         } else {
@@ -355,23 +350,12 @@ static fdb_err_t read_kv(fdb_kvdb_t db, fdb_kv_t kv)
     struct kv_hdr_data kv_hdr;
     uint8_t buf[32];
     uint32_t calc_crc32 = 0, crc_data_len, kv_name_addr;
-    fdb_err_t result = FDB_NO_ERR;
+    fdb_err_t result    = FDB_NO_ERR;
     size_t len, size;
-
-    /* Iterators must not reuse metadata from an earlier successful read. */
-    kv->crc_is_ok = false;
-    kv->status = FDB_KV_ERR_HDR;
-    kv->len = KV_HDR_DATA_SIZE;
-    kv->name_len = 0;
-    kv->value_len = 0;
-    kv->addr.value = FAILED_ADDR;
     /* read KV header raw data */
-    if (_fdb_flash_read((fdb_db_t)db, kv->addr.start, (uint32_t *)&kv_hdr,
-            sizeof(struct kv_hdr_data)) != FDB_NO_ERR) {
-        return FDB_READ_ERR;
-    }
-    kv->status = (fdb_kv_status_t) _fdb_get_status(kv_hdr.status_table, FDB_KV_STATUS_NUM);
-    kv->len = kv_hdr.len;
+    _fdb_flash_read((fdb_db_t)db, kv->addr.start, (uint32_t *)&kv_hdr, sizeof(struct kv_hdr_data));
+    kv->status = (fdb_kv_status_t)_fdb_get_status(kv_hdr.status_table, FDB_KV_STATUS_NUM);
+    kv->len    = kv_hdr.len;
 
     if (kv->len == UINT32_MAX || kv->len > db_max_size(db) || kv->len < KV_HDR_DATA_SIZE) {
         /* the KV length was not write, so reserved the info for current KV */
@@ -384,12 +368,12 @@ static fdb_err_t read_kv(fdb_kvdb_t db, fdb_kv_t kv)
         kv->crc_is_ok = false;
         return FDB_READ_ERR;
     } else if (kv->len > db_sec_size(db) - SECTOR_HDR_DATA_SIZE && kv->len < db_max_size(db)) {
-        //TODO Sector continuous mode, or the write length is not written completely
+        // TODO Sector continuous mode, or the write length is not written completely
     }
 
     /* CRC32 data len(header.name_len + header.value_len + name + value), using sizeof(uint32_t) for compatible V1.x */
-    calc_crc32 = fdb_calc_crc32(calc_crc32, &kv_hdr.name_len, sizeof(uint32_t));
-    calc_crc32 = fdb_calc_crc32(calc_crc32, &kv_hdr.value_len, sizeof(uint32_t));
+    calc_crc32   = fdb_calc_crc32(calc_crc32, &kv_hdr.name_len, sizeof(uint32_t));
+    calc_crc32   = fdb_calc_crc32(calc_crc32, &kv_hdr.value_len, sizeof(uint32_t));
     crc_data_len = kv->len - KV_HDR_DATA_SIZE;
     /* calculate the CRC32 value */
     for (len = 0, size = 0; len < crc_data_len; len += size) {
@@ -399,36 +383,27 @@ static fdb_err_t read_kv(fdb_kvdb_t db, fdb_kv_t kv)
             size = crc_data_len - len;
         }
 
-        if (_fdb_flash_read((fdb_db_t)db, kv->addr.start + KV_HDR_DATA_SIZE + len,
-                (uint32_t *) buf, FDB_WG_ALIGN(size)) != FDB_NO_ERR) {
-            return FDB_READ_ERR;
-        }
+        _fdb_flash_read((fdb_db_t)db, kv->addr.start + KV_HDR_DATA_SIZE + len, (uint32_t *)buf, FDB_WG_ALIGN(size));
         calc_crc32 = fdb_calc_crc32(calc_crc32, buf, size);
     }
     /* check CRC32 */
     if (calc_crc32 != kv_hdr.crc32) {
         size_t name_len = kv_hdr.name_len > FDB_KV_NAME_MAX ? FDB_KV_NAME_MAX : kv_hdr.name_len;
-        kv->crc_is_ok = false;
-        result = FDB_READ_ERR;
+        kv->crc_is_ok   = false;
+        result          = FDB_READ_ERR;
         /* try read the KV name, maybe read name has error */
         kv_name_addr = kv->addr.start + KV_HDR_DATA_SIZE;
-        if (name_len && _fdb_flash_read((fdb_db_t)db, kv_name_addr,
-                (uint32_t *)kv->name, FDB_WG_ALIGN(name_len)) != FDB_NO_ERR) {
-            return FDB_READ_ERR;
-        }
+        _fdb_flash_read((fdb_db_t)db, kv_name_addr, (uint32_t *)kv->name, FDB_WG_ALIGN(name_len));
         FDB_INFO("Error: Read the KV (%.*s@0x%08" PRIX32 ") CRC32 check failed!\n", name_len, kv->name, kv->addr.start);
     } else {
+        kv->crc_is_ok = true;
         /* the name is behind aligned KV header */
         kv_name_addr = kv->addr.start + KV_HDR_DATA_SIZE;
-        if (kv_hdr.name_len && _fdb_flash_read((fdb_db_t)db, kv_name_addr, (uint32_t *) kv->name,
-                FDB_WG_ALIGN(kv_hdr.name_len)) != FDB_NO_ERR) {
-            return FDB_READ_ERR;
-        }
-        kv->crc_is_ok = true;
+        _fdb_flash_read((fdb_db_t)db, kv_name_addr, (uint32_t *)kv->name, FDB_WG_ALIGN(kv_hdr.name_len));
         /* the value is behind aligned name */
         kv->addr.value = kv_name_addr + FDB_WG_ALIGN(kv_hdr.name_len);
-        kv->value_len = kv_hdr.value_len;
-        kv->name_len = kv_hdr.name_len;
+        kv->value_len  = kv_hdr.value_len;
+        kv->name_len   = kv_hdr.name_len;
         if (kv_hdr.name_len >= sizeof(kv->name) / sizeof(kv->name[0])) {
             kv_hdr.name_len = sizeof(kv->name) / sizeof(kv->name[0]) - 1;
         }
@@ -440,8 +415,8 @@ static fdb_err_t read_kv(fdb_kvdb_t db, fdb_kv_t kv)
 
 static fdb_err_t read_sector_info(fdb_kvdb_t db, uint32_t addr, kv_sec_info_t sector, bool traversal)
 {
-    fdb_err_t result = FDB_NO_ERR;
-    struct sector_hdr_data sec_hdr = { 0 };
+    fdb_err_t result               = FDB_NO_ERR;
+    struct sector_hdr_data sec_hdr = {0};
 
     FDB_ASSERT(addr % db_sec_size(db) == 0);
     FDB_ASSERT(sector);
@@ -450,14 +425,6 @@ static fdb_err_t read_sector_info(fdb_kvdb_t db, uint32_t addr, kv_sec_info_t se
     kv_sec_info_t sector_cache = get_sector_from_cache(db, addr);
     if (sector_cache && ((!traversal) || (traversal && sector_cache->empty_kv != FAILED_ADDR))) {
         memcpy(sector, sector_cache, sizeof(struct kvdb_sec_info));
-#if FDB_USING_READ_CACHE
-        /* the scan which follows reads this sector, let it be served from RAM */
-        if (!traversal &&
-            (sector->status.store == FDB_SECTOR_STORE_USING ||
-             sector->status.store == FDB_SECTOR_STORE_FULL)) {
-            _fdb_read_cache_begin((fdb_db_t)db, sector->addr);
-        }
-#endif
         return result;
     }
 #endif /* FDB_KV_USING_CACHE */
@@ -467,8 +434,8 @@ static fdb_err_t read_sector_info(fdb_kvdb_t db, uint32_t addr, kv_sec_info_t se
 
     sector->status.store = FDB_SECTOR_STORE_UNUSED;
     sector->status.dirty = FDB_SECTOR_DIRTY_UNUSED;
-    sector->addr = addr;
-    sector->magic = sec_hdr.magic;
+    sector->addr         = addr;
+    sector->magic        = sec_hdr.magic;
     /* check magic word and combined value */
     if (sector->magic != SECTOR_MAGIC_WORD ||
         (sec_hdr.combined != SECTOR_NOT_COMBINED && sec_hdr.combined != SECTOR_COMBINED)) {
@@ -478,32 +445,26 @@ static fdb_err_t read_sector_info(fdb_kvdb_t db, uint32_t addr, kv_sec_info_t se
     }
     sector->check_ok = true;
     /* get other sector info */
-    sector->combined = sec_hdr.combined;
-    sector->status.store = (fdb_sector_store_status_t) _fdb_get_status(sec_hdr.status_table.store, FDB_SECTOR_STORE_STATUS_NUM);
-    sector->status.dirty = (fdb_sector_dirty_status_t) _fdb_get_status(sec_hdr.status_table.dirty, FDB_SECTOR_DIRTY_STATUS_NUM);
+    sector->combined     = sec_hdr.combined;
+    sector->status.store = (fdb_sector_store_status_t)_fdb_get_status(sec_hdr.status_table.store, FDB_SECTOR_STORE_STATUS_NUM);
+    sector->status.dirty = (fdb_sector_dirty_status_t)_fdb_get_status(sec_hdr.status_table.dirty, FDB_SECTOR_DIRTY_STATUS_NUM);
     /* traversal all KV and calculate the remain space size */
     if (traversal) {
-        sector->remain = 0;
+        sector->remain   = 0;
         sector->empty_kv = sector->addr + SECTOR_HDR_DATA_SIZE;
         if (sector->status.store == FDB_SECTOR_STORE_EMPTY) {
             sector->remain = db_sec_size(db) - SECTOR_HDR_DATA_SIZE;
-        }
-        else if (sector->status.store == FDB_SECTOR_STORE_USING) {
+        } else if (sector->status.store == FDB_SECTOR_STORE_USING) {
             struct fdb_kv kv_obj;
 
-#if FDB_USING_READ_CACHE
-            /* the KV chain below is walked through the cache, the used area end is
-             * searched with _fdb_continue_ff_addr() right after it */
-            _fdb_read_cache_begin((fdb_db_t)db, sector->addr);
-#endif
-            sector->remain = db_sec_size(db) - SECTOR_HDR_DATA_SIZE;
+            sector->remain    = db_sec_size(db) - SECTOR_HDR_DATA_SIZE;
             kv_obj.addr.start = sector->addr + SECTOR_HDR_DATA_SIZE;
             do {
                 read_kv(db, &kv_obj);
                 if (!kv_obj.crc_is_ok) {
                     if (kv_obj.status != FDB_KV_PRE_WRITE && kv_obj.status != FDB_KV_ERR_HDR) {
                         sector->remain = 0;
-                        result = FDB_READ_ERR;
+                        result         = FDB_READ_ERR;
                         break;
                     }
                 }
@@ -519,33 +480,17 @@ static fdb_err_t read_sector_info(fdb_kvdb_t db, uint32_t addr, kv_sec_info_t se
                 if (sector->empty_kv != ff_addr) {
                     /* update the sector information */
                     sector->empty_kv = ff_addr;
-                    sector->remain = db_sec_size(db) - (ff_addr - sector->addr);
+                    sector->remain   = db_sec_size(db) - (ff_addr - sector->addr);
                 }
             }
-
         }
 #ifdef FDB_KV_USING_CACHE
         update_sector_cache(db, sector);
     } else {
         kv_sec_info_t sec_cache = get_sector_from_cache(db, sector->addr);
         if (!sec_cache) {
-            if (sector->status.store == FDB_SECTOR_STORE_USING ||
-                sector->status.store == FDB_SECTOR_STORE_FULL) {
-                /* The sector stores KV: the KV searcher needs empty_kv to stop
-                 * early instead of scanning the whole (mostly erased) sector.
-                 * Search it once here, it costs a single full sector read while
-                 * every later KV search of this process reuses it from cache. */
-#if FDB_USING_READ_CACHE
-                /* serve the search below from RAM, it reads the whole sector */
-                _fdb_read_cache_begin((fdb_db_t)db, sector->addr);
-#endif
-                sector->empty_kv = _fdb_continue_ff_addr((fdb_db_t)db,
-                        sector->addr + SECTOR_HDR_DATA_SIZE, sector->addr + db_sec_size(db));
-                sector->remain = db_sec_size(db) - (sector->empty_kv - sector->addr);
-            } else {
-                sector->empty_kv = FAILED_ADDR;
-                sector->remain = 0;
-            }
+            sector->empty_kv = FAILED_ADDR;
+            sector->remain   = 0;
             update_sector_cache(db, sector);
         }
 #endif
@@ -579,7 +524,7 @@ static uint32_t get_next_sector_addr(fdb_kvdb_t db, kv_sec_info_t pre_sec, uint3
 }
 
 static void kv_iterator(fdb_kvdb_t db, fdb_kv_t kv, void *arg1, void *arg2,
-        bool (*callback)(fdb_kv_t kv, void *arg1, void *arg2))
+                        bool (*callback)(fdb_kv_t kv, void *arg1, void *arg2))
 {
     struct kvdb_sec_info sector;
     uint32_t sec_addr, traversed_len = 0;
@@ -612,8 +557,8 @@ static void kv_iterator(fdb_kvdb_t db, fdb_kv_t kv, void *arg1, void *arg2,
 static bool find_kv_cb(fdb_kv_t kv, void *arg1, void *arg2)
 {
     const char *key = arg1;
-    bool *find_ok = arg2;
-    size_t key_len = strlen(key);
+    bool *find_ok   = arg2;
+    size_t key_len  = strlen(key);
 
     if (key_len != kv->name_len) {
         return false;
@@ -643,15 +588,8 @@ static bool find_kv(fdb_kvdb_t db, const char *key, fdb_kv_t kv)
     size_t key_len = strlen(key);
 
     if (get_kv_from_cache(db, key, key_len, &kv->addr.start)) {
-        /* get_kv_from_cache() already compared the raw name on the flash. read_kv()
-         * NUL-truncates kv->name for a maximum-length key, so it must not be
-         * compared again here, but the record itself is still validated. */
-        if (read_kv(db, kv) == FDB_NO_ERR && kv->crc_is_ok
-                && kv->status == FDB_KV_WRITE && kv->name_len == key_len) {
-            return true;
-        }
-        /* A cached address is only a hint; retry through the validated scan. */
-        update_kv_cache(db, key, key_len, FDB_DATA_UNUSED);
+        read_kv(db, kv);
+        return true;
     }
 #endif /* FDB_KV_USING_CACHE */
 
@@ -668,7 +606,7 @@ static bool find_kv(fdb_kvdb_t db, const char *key, fdb_kv_t kv)
 
 static bool fdb_is_str(uint8_t *value, size_t len)
 {
-#define __is_print(ch)       ((unsigned int)((ch) - ' ') < 127u - ' ')
+#define __is_print(ch) ((unsigned int)((ch) - ' ') < 127u - ' ')
     size_t i;
 
     for (i = 0; i < len; i++) {
@@ -693,8 +631,8 @@ static size_t get_kv(fdb_kvdb_t db, const char *key, void *value_buf, size_t buf
         } else {
             read_len = buf_len;
         }
-        if (value_buf){
-            _fdb_flash_read((fdb_db_t)db, kv.addr.value, (uint32_t *) value_buf, read_len);
+        if (value_buf) {
+            _fdb_flash_read((fdb_db_t)db, kv.addr.value, (uint32_t *)value_buf, read_len);
         }
     } else if (value_len) {
         *value_len = 0;
@@ -743,8 +681,8 @@ fdb_kv_t fdb_kv_get_obj(fdb_kvdb_t db, const char *key, fdb_kv_t kv)
 fdb_blob_t fdb_kv_to_blob(fdb_kv_t kv, fdb_blob_t blob)
 {
     blob->saved.meta_addr = kv->addr.start;
-    blob->saved.addr = kv->addr.value;
-    blob->saved.len = kv->value_len;
+    blob->saved.addr      = kv->addr.value;
+    blob->saved.len       = kv->value_len;
 
     return blob;
 }
@@ -802,7 +740,7 @@ char *fdb_kv_get(fdb_kvdb_t db, const char *key)
             return value;
         } else if (blob.saved.len > FDB_STR_KV_VALUE_MAX_SIZE) {
             FDB_INFO("Warning: The default string KV value buffer length (%" PRIdLEAST16 ") is too less (%" PRIu32 ").\n", FDB_STR_KV_VALUE_MAX_SIZE,
-                    (uint32_t)blob.saved.len);
+                     (uint32_t)blob.saved.len);
         } else {
             FDB_INFO("Warning: The KV value isn't string. Could not be returned\n");
             return NULL;
@@ -828,8 +766,8 @@ static fdb_err_t write_kv_hdr(fdb_kvdb_t db, uint32_t addr, kv_hdr_data_t kv_hdr
 
 static fdb_err_t format_sector(fdb_kvdb_t db, uint32_t addr, uint32_t combined_value)
 {
-    fdb_err_t result = FDB_NO_ERR;
-    struct sector_hdr_data sec_hdr = { 0 };
+    fdb_err_t result               = FDB_NO_ERR;
+    struct sector_hdr_data sec_hdr = {0};
 
     FDB_ASSERT(addr % db_sec_size(db) == 0);
 
@@ -840,13 +778,13 @@ static fdb_err_t format_sector(fdb_kvdb_t db, uint32_t addr, uint32_t combined_v
 #if (FDB_WRITE_GRAN == 1)
         _fdb_set_status(sec_hdr.status_table.store, FDB_SECTOR_STORE_STATUS_NUM, FDB_SECTOR_STORE_EMPTY);
         _fdb_set_status(sec_hdr.status_table.dirty, FDB_SECTOR_DIRTY_STATUS_NUM, FDB_SECTOR_DIRTY_FALSE);
-        sec_hdr.magic = SECTOR_MAGIC_WORD;
+        sec_hdr.magic    = SECTOR_MAGIC_WORD;
         sec_hdr.combined = combined_value;
         sec_hdr.reserved = FDB_DATA_UNUSED;
         /* save the header */
         result = _fdb_flash_write((fdb_db_t)db, addr, (uint32_t *)&sec_hdr, SECTOR_HDR_DATA_SIZE, true);
-#else   // seperate the whole "sec_hdr" program to serval sinle program operation to prevent re-program issue on STM32L4xx or
-        // other MCU internal flash
+#else // seperate the whole "sec_hdr" program to serval sinle program operation to prevent re-program issue on STM32L4xx or
+      // other MCU internal flash
         /* write the sector store status */
         _fdb_write_status((fdb_db_t)db,
                           addr + SECTOR_STORE_OFFSET,
@@ -864,19 +802,19 @@ static fdb_err_t format_sector(fdb_kvdb_t db, uint32_t addr, uint32_t combined_v
                           true);
 
         /* write the magic word and combined next sector number */
-        sec_hdr.magic = SECTOR_MAGIC_WORD;
+        sec_hdr.magic    = SECTOR_MAGIC_WORD;
         sec_hdr.combined = combined_value;
         sec_hdr.reserved = FDB_DATA_UNUSED;
-        result = _fdb_flash_write((fdb_db_t)db,
-                                  addr + SECTOR_MAGIC_OFFSET,
-                                  (void *)(&(sec_hdr.magic)),
-                                  (sizeof(struct sector_hdr_data) - SECTOR_MAGIC_OFFSET),
-                                  true);
+        result           = _fdb_flash_write((fdb_db_t)db,
+                                            addr + SECTOR_MAGIC_OFFSET,
+                                            (void *)(&(sec_hdr.magic)),
+                                            (sizeof(struct sector_hdr_data) - SECTOR_MAGIC_OFFSET),
+                                            true);
 #endif
 
 #ifdef FDB_KV_USING_CACHE
         {
-            struct kvdb_sec_info sector = {.addr = addr, .check_ok = false, .empty_kv = FAILED_ADDR };
+            struct kvdb_sec_info sector = {.addr = addr, .check_ok = false, .empty_kv = FAILED_ADDR};
             /* delete the sector cache */
             update_sector_cache(db, &sector);
         }
@@ -921,7 +859,7 @@ static fdb_err_t update_sec_status(fdb_kvdb_t db, kv_sec_info_t sector, size_t n
 }
 
 static void sector_iterator(fdb_kvdb_t db, kv_sec_info_t sector, fdb_sector_store_status_t status, void *arg1, void *arg2,
-        bool (*callback)(kv_sec_info_t sector, void *arg1, void *arg2), bool traversal_kv)
+                            bool (*callback)(kv_sec_info_t sector, void *arg1, void *arg2), bool traversal_kv)
 {
     uint32_t sec_addr, traversed_len = 0;
 
@@ -957,15 +895,12 @@ static bool sector_statistics_cb(kv_sec_info_t sector, void *arg1, void *arg2)
 
 static bool alloc_kv_cb(kv_sec_info_t sector, void *arg1, void *arg2)
 {
-    (void)arg2;
     struct alloc_kv_cb_args *arg = arg1;
 
     /* 1. sector has space
      * 2. the NO dirty sector
      * 3. the dirty sector only when the gc_request is false */
-    if (sector->check_ok && sector->remain > arg->kv_size + FDB_SEC_REMAIN_THRESHOLD
-            && ((sector->status.dirty == FDB_SECTOR_DIRTY_FALSE)
-                    || (sector->status.dirty == FDB_SECTOR_DIRTY_TRUE && !arg->db->gc_request))) {
+    if (sector->check_ok && sector->remain > arg->kv_size + FDB_SEC_REMAIN_THRESHOLD && ((sector->status.dirty == FDB_SECTOR_DIRTY_FALSE) || (sector->status.dirty == FDB_SECTOR_DIRTY_TRUE && !arg->db->gc_request))) {
         *(arg->empty_kv) = sector->empty_kv;
         return true;
     }
@@ -975,7 +910,7 @@ static bool alloc_kv_cb(kv_sec_info_t sector, void *arg1, void *arg2)
 
 static uint32_t alloc_kv(fdb_kvdb_t db, kv_sec_info_t sector, size_t kv_size)
 {
-    uint32_t empty_kv = FAILED_ADDR;
+    uint32_t empty_kv   = FAILED_ADDR;
     size_t empty_sector = 0, using_sector = 0;
     struct alloc_kv_cb_args arg = {db, kv_size, &empty_kv};
 
@@ -1002,7 +937,7 @@ static fdb_err_t del_kv(fdb_kvdb_t db, const char *key, fdb_kv_t old_kv, bool co
 {
     fdb_err_t result = FDB_NO_ERR;
     uint32_t dirty_status_addr;
-    struct fdb_kv kv = { .status = FDB_KV_UNUSED };
+    struct fdb_kv kv = {.status = FDB_KV_UNUSED};
 
 #if (KV_STATUS_TABLE_SIZE >= FDB_DIRTY_STATUS_TABLE_SIZE)
     uint8_t status_table[KV_STATUS_TABLE_SIZE];
@@ -1022,7 +957,7 @@ static fdb_err_t del_kv(fdb_kvdb_t db, const char *key, fdb_kv_t old_kv, bool co
     }
     /* change and save the new status */
     if (!complete_del) {
-        result = _fdb_write_status((fdb_db_t)db, old_kv->addr.start, status_table, FDB_KV_STATUS_NUM, FDB_KV_PRE_DELETE, false);
+        result                   = _fdb_write_status((fdb_db_t)db, old_kv->addr.start, status_table, FDB_KV_STATUS_NUM, FDB_KV_PRE_DELETE, false);
         db->last_is_complete_del = true;
     } else {
         result = _fdb_write_status((fdb_db_t)db, old_kv->addr.start, status_table, FDB_KV_STATUS_NUM, FDB_KV_DELETED, true);
@@ -1045,8 +980,7 @@ static fdb_err_t del_kv(fdb_kvdb_t db, const char *key, fdb_kv_t old_kv, bool co
 
     dirty_status_addr = FDB_ALIGN_DOWN(old_kv->addr.start, db_sec_size(db)) + SECTOR_DIRTY_OFFSET;
     /* read and change the sector dirty status */
-    if (result == FDB_NO_ERR
-            && _fdb_read_status((fdb_db_t)db, dirty_status_addr, status_table, FDB_SECTOR_DIRTY_STATUS_NUM) == FDB_SECTOR_DIRTY_FALSE) {
+    if (result == FDB_NO_ERR && _fdb_read_status((fdb_db_t)db, dirty_status_addr, status_table, FDB_SECTOR_DIRTY_STATUS_NUM) == FDB_SECTOR_DIRTY_FALSE) {
         result = _fdb_write_status((fdb_db_t)db, dirty_status_addr, status_table, FDB_SECTOR_DIRTY_STATUS_NUM, FDB_SECTOR_DIRTY_TRUE, true);
 #ifdef FDB_KV_USING_CACHE
         {
@@ -1079,7 +1013,7 @@ static fdb_err_t move_kv(fdb_kvdb_t db, fdb_kv_t kv)
     if ((kv_addr = alloc_kv(db, &sector, kv->len)) != FAILED_ADDR) {
         if (db->in_recovery_check && kv->status == FDB_KV_PRE_DELETE) {
             struct fdb_kv kv_bak;
-            char name[FDB_KV_NAME_MAX + 1] = { 0 };
+            char name[FDB_KV_NAME_MAX + 1] = {0};
             strncpy(name, kv->name, kv->name_len);
             /* check the KV in flash is already create success */
             if (find_kv_no_cache(db, name, &kv_bak)) {
@@ -1107,14 +1041,14 @@ static fdb_err_t move_kv(fdb_kvdb_t db, fdb_kv_t kv)
             } else {
                 size = kv_len - len;
             }
-            _fdb_flash_read((fdb_db_t)db, kv->addr.start + KV_MAGIC_OFFSET + len, (uint32_t *) buf, FDB_WG_ALIGN(size));
-            result = _fdb_flash_write((fdb_db_t)db, kv_addr + KV_MAGIC_OFFSET + len, (uint32_t *) buf, size, true);
+            _fdb_flash_read((fdb_db_t)db, kv->addr.start + KV_MAGIC_OFFSET + len, (uint32_t *)buf, FDB_WG_ALIGN(size));
+            result = _fdb_flash_write((fdb_db_t)db, kv_addr + KV_MAGIC_OFFSET + len, (uint32_t *)buf, size, true);
         }
         _fdb_write_status((fdb_db_t)db, kv_addr, status_table, FDB_KV_STATUS_NUM, FDB_KV_WRITE, true);
 
 #ifdef FDB_KV_USING_CACHE
         update_sector_empty_addr_cache(db, FDB_ALIGN_DOWN(kv_addr, db_sec_size(db)),
-                kv_addr + KV_HDR_DATA_SIZE + FDB_WG_ALIGN(kv->name_len) + FDB_WG_ALIGN(kv->value_len));
+                                       kv_addr + KV_HDR_DATA_SIZE + FDB_WG_ALIGN(kv->name_len) + FDB_WG_ALIGN(kv->value_len));
         update_kv_cache(db, kv->name, kv->name_len, kv_addr);
 #endif /* FDB_KV_USING_CACHE */
     }
@@ -1129,7 +1063,7 @@ __exit:
 
 static uint32_t new_kv(fdb_kvdb_t db, kv_sec_info_t sector, size_t kv_size)
 {
-    bool already_gc = false;
+    bool already_gc   = false;
     uint32_t empty_kv = FAILED_ADDR;
 
 __retry:
@@ -1158,24 +1092,22 @@ static uint32_t new_kv_ex(fdb_kvdb_t db, kv_sec_info_t sector, size_t key_len, s
 
 static bool gc_check_cb(kv_sec_info_t sector, void *arg1, void *arg2)
 {
-    size_t *empty_sec_num = arg1;
+    size_t *empty_sec_num    = arg1;
     uint32_t *empty_sec_addr = arg2;
 
     if (sector->check_ok) {
-        *empty_sec_num = *empty_sec_num + 1;
+        *empty_sec_num  = *empty_sec_num + 1;
         *empty_sec_addr = sector->addr;
     }
 
     return false;
-
 }
 
 static bool do_gc(kv_sec_info_t sector, void *arg1, void *arg2)
 {
-    (void)arg2;
     struct fdb_kv kv;
-    struct gc_cb_args *gc = (struct gc_cb_args *)arg1;
-    fdb_kvdb_t db = gc->db;
+    struct gc_cb_args *gc     = (struct gc_cb_args *)arg1;
+    fdb_kvdb_t db             = gc->db;
     uint32_t last_gc_sec_addr = 0;
 
     if (sector->check_ok && (sector->status.dirty == FDB_SECTOR_DIRTY_TRUE || sector->status.dirty == FDB_SECTOR_DIRTY_GC)) {
@@ -1196,7 +1128,7 @@ static bool do_gc(kv_sec_info_t sector, void *arg1, void *arg2)
             }
         } while ((kv.addr.start = get_next_kv_addr(db, sector, &kv)) != FAILED_ADDR);
         format_sector(db, sector->addr, SECTOR_NOT_COMBINED);
-        last_gc_sec_addr = gc->last_gc_sec_addr;
+        last_gc_sec_addr     = gc->last_gc_sec_addr;
         gc->last_gc_sec_addr = sector->addr;
         /* update oldest_addr for next GC sector format */
         db_oldest_addr(db) = get_next_sector_addr(db, sector, 0);
@@ -1225,7 +1157,7 @@ static void gc_collect_by_free_size(fdb_kvdb_t db, size_t free_size)
     /* do GC collect */
     FDB_DEBUG("The remain empty sector is %" PRIu32 ", GC threshold is %" PRIdLEAST16 ".\n", (uint32_t)empty_sec_num, FDB_GC_EMPTY_SEC_THRESHOLD);
     if (empty_sec_num <= FDB_GC_EMPTY_SEC_THRESHOLD) {
-        struct gc_cb_args arg = { db, free_size, empty_sec_addr };
+        struct gc_cb_args arg = {db, free_size, empty_sec_addr};
         sector_iterator(db, &sector, FDB_SECTOR_STORE_UNUSED, &arg, NULL, do_gc, false);
     }
 
@@ -1242,12 +1174,11 @@ static void gc_collect(fdb_kvdb_t db)
     gc_collect_by_free_size(db, db_max_size(db));
 }
 
-
 static fdb_err_t create_kv_blob(fdb_kvdb_t db, kv_sec_info_t sector, const char *key, const void *value, size_t len)
 {
     fdb_err_t result = FDB_NO_ERR;
     struct kv_hdr_data kv_hdr;
-    bool is_full = false;
+    bool is_full     = false;
     uint32_t kv_addr = sector->empty_kv;
 
     if (strlen(key) > FDB_KV_NAME_MAX) {
@@ -1256,10 +1187,10 @@ static fdb_err_t create_kv_blob(fdb_kvdb_t db, kv_sec_info_t sector, const char 
     }
 
     memset(&kv_hdr, FDB_BYTE_ERASED, sizeof(struct kv_hdr_data));
-    kv_hdr.magic = KV_MAGIC_WORD;
-    kv_hdr.name_len = strlen(key);
+    kv_hdr.magic     = KV_MAGIC_WORD;
+    kv_hdr.name_len  = strlen(key);
     kv_hdr.value_len = len;
-    kv_hdr.len = KV_HDR_DATA_SIZE + FDB_WG_ALIGN(kv_hdr.name_len) + FDB_WG_ALIGN(kv_hdr.value_len);
+    kv_hdr.len       = KV_HDR_DATA_SIZE + FDB_WG_ALIGN(kv_hdr.name_len) + FDB_WG_ALIGN(kv_hdr.value_len);
 
     if (kv_hdr.len > db_sec_size(db) - SECTOR_HDR_DATA_SIZE) {
         FDB_INFO("Error: The KV size is too big\n");
@@ -1294,12 +1225,12 @@ static fdb_err_t create_kv_blob(fdb_kvdb_t db, kv_sec_info_t sector, const char 
         }
         /* write key name */
         if (result == FDB_NO_ERR) {
-            result = _fdb_flash_write_align((fdb_db_t)db, kv_addr + KV_HDR_DATA_SIZE, (uint32_t *) key, kv_hdr.name_len);
+            result = _fdb_flash_write_align((fdb_db_t)db, kv_addr + KV_HDR_DATA_SIZE, (uint32_t *)key, kv_hdr.name_len);
 
 #ifdef FDB_KV_USING_CACHE
             if (!is_full) {
                 update_sector_empty_addr_cache(db, sector->addr,
-                        kv_addr + KV_HDR_DATA_SIZE + FDB_WG_ALIGN(kv_hdr.name_len) + FDB_WG_ALIGN(kv_hdr.value_len));
+                                               kv_addr + KV_HDR_DATA_SIZE + FDB_WG_ALIGN(kv_hdr.name_len) + FDB_WG_ALIGN(kv_hdr.value_len));
             }
             update_kv_cache(db, key, kv_hdr.name_len, kv_addr);
 #endif /* FDB_KV_USING_CACHE */
@@ -1307,12 +1238,12 @@ static fdb_err_t create_kv_blob(fdb_kvdb_t db, kv_sec_info_t sector, const char 
         /* write value */
         if (result == FDB_NO_ERR) {
             result = _fdb_flash_write_align((fdb_db_t)db, kv_addr + KV_HDR_DATA_SIZE + FDB_WG_ALIGN(kv_hdr.name_len), value,
-                    kv_hdr.value_len);
+                                            kv_hdr.value_len);
         }
         /* change the KV status to KV_WRITE */
         if (result == FDB_NO_ERR) {
-            result = _fdb_write_status((fdb_db_t) db, kv_addr, kv_hdr.status_table, FDB_KV_STATUS_NUM, FDB_KV_WRITE,
-                    true);
+            result = _fdb_write_status((fdb_db_t)db, kv_addr, kv_hdr.status_table, FDB_KV_STATUS_NUM, FDB_KV_WRITE,
+                                       true);
         }
         /* trigger GC collect when current sector is full */
         if (result == FDB_NO_ERR && is_full) {
@@ -1439,7 +1370,13 @@ fdb_err_t fdb_kv_set(fdb_kvdb_t db, const char *key, const char *value)
     }
 }
 
-static fdb_err_t _kv_set_default(fdb_kvdb_t db, bool format)
+/**
+ * recovery all KV to default.
+ *
+ * @param db database object
+ * @return result
+ */
+fdb_err_t fdb_kv_set_default(fdb_kvdb_t db)
 {
     fdb_err_t result = FDB_NO_ERR;
     uint32_t addr, i, value_len;
@@ -1455,7 +1392,7 @@ static fdb_err_t _kv_set_default(fdb_kvdb_t db, bool format)
 #endif /* FDB_KV_USING_CACHE */
 
     /* format all sectors */
-    for (addr = 0; format && addr < db_max_size(db); addr += db_sec_size(db)) {
+    for (addr = 0; addr < db_max_size(db); addr += db_sec_size(db)) {
         result = format_sector(db, addr, SECTOR_NOT_COMBINED);
         if (result != FDB_NO_ERR) {
             goto __exit;
@@ -1471,7 +1408,7 @@ static fdb_err_t _kv_set_default(fdb_kvdb_t db, bool format)
             value_len = db->default_kvs.kvs[i].value_len;
         }
         sector.empty_kv = FAILED_ADDR;
-        result = create_kv_blob(db, &sector, db->default_kvs.kvs[i].key, db->default_kvs.kvs[i].value, value_len);
+        create_kv_blob(db, &sector, db->default_kvs.kvs[i].key, db->default_kvs.kvs[i].value, value_len);
         if (result != FDB_NO_ERR) {
             goto __exit;
         }
@@ -1485,22 +1422,11 @@ __exit:
     return result;
 }
 
-/**
- * recovery all KV to default.
- *
- * @param db database object
- * @return result
- */
-fdb_err_t fdb_kv_set_default(fdb_kvdb_t db)
-{
-    return _kv_set_default(db, true);
-}
-
 static bool print_kv_cb(fdb_kv_t kv, void *arg1, void *arg2)
 {
     bool value_is_str = true, print_value = false;
     size_t *using_size = arg1;
-    fdb_kvdb_t db = arg2;
+    fdb_kvdb_t db      = arg2;
 
     if (kv->crc_is_ok) {
         /* calculate the total using flash size */
@@ -1509,10 +1435,10 @@ static bool print_kv_cb(fdb_kv_t kv, void *arg1, void *arg2)
         if (kv->status == FDB_KV_WRITE) {
             FDB_PRINT("%.*s=", kv->name_len, kv->name);
 
-            if (kv->value_len < FDB_STR_KV_VALUE_MAX_SIZE ) {
+            if (kv->value_len < FDB_STR_KV_VALUE_MAX_SIZE) {
                 uint8_t buf[32];
                 size_t len, size;
-__reload:
+            __reload:
                 /* check the value is string */
                 for (len = 0, size = 0; len < kv->value_len; len += size) {
                     if (len + sizeof(buf) < kv->value_len) {
@@ -1520,7 +1446,7 @@ __reload:
                     } else {
                         size = kv->value_len - len;
                     }
-                    _fdb_flash_read((fdb_db_t)db, kv->addr.value + len, (uint32_t *) buf, FDB_WG_ALIGN(size));
+                    _fdb_flash_read((fdb_db_t)db, kv->addr.value + len, (uint32_t *)buf, FDB_WG_ALIGN(size));
                     if (print_value) {
                         FDB_PRINT("%.*s", (int)size, buf);
                     } else if (!fdb_is_str(buf, size)) {
@@ -1544,7 +1470,6 @@ __reload:
     return false;
 }
 
-
 /**
  * Print all KV.
  *
@@ -1567,7 +1492,7 @@ void fdb_kv_print(fdb_kvdb_t db)
 
     FDB_PRINT("\nmode: next generation\n");
     FDB_PRINT("size: %" PRIu32 "/%" PRIu32 " bytes.\n", (uint32_t)using_size + ((SECTOR_NUM - FDB_GC_EMPTY_SEC_THRESHOLD) * SECTOR_HDR_DATA_SIZE),
-            db_max_size(db) - db_sec_size(db) * FDB_GC_EMPTY_SEC_THRESHOLD);
+              db_max_size(db) - db_sec_size(db) * FDB_GC_EMPTY_SEC_THRESHOLD);
 
     /* unlock the KV cache */
     db_unlock(db);
@@ -1612,14 +1537,13 @@ static void kv_auto_update(fdb_kvdb_t db)
 
 static bool check_oldest_addr_cb(kv_sec_info_t sector, void *arg1, void *arg2)
 {
-    uint32_t *sector_oldest_addr = (uint32_t *) arg1;
+    uint32_t *sector_oldest_addr                  = (uint32_t *)arg1;
     fdb_sector_store_status_t *last_sector_status = (fdb_sector_store_status_t *)arg2;
 
     /* The oldest address is 0 by default.
      * The new oldest sector is found when sector status change from empty to full or using.
      */
-    if (*last_sector_status == FDB_SECTOR_STORE_EMPTY
-            && (sector->status.store == FDB_SECTOR_STORE_FULL || sector->status.store == FDB_SECTOR_STORE_USING)) {
+    if (*last_sector_status == FDB_SECTOR_STORE_EMPTY && (sector->status.store == FDB_SECTOR_STORE_FULL || sector->status.store == FDB_SECTOR_STORE_USING)) {
         *sector_oldest_addr = sector->addr;
     }
 
@@ -1631,9 +1555,9 @@ static bool check_sec_hdr_cb(kv_sec_info_t sector, void *arg1, void *arg2)
 {
     if (!sector->check_ok) {
         size_t *failed_count = arg1;
-        fdb_kvdb_t db = arg2;
+        fdb_kvdb_t db        = arg2;
 
-        (*failed_count) ++;
+        (*failed_count)++;
         if (db->parent.not_formatable) {
             return true;
         } else {
@@ -1647,7 +1571,6 @@ static bool check_sec_hdr_cb(kv_sec_info_t sector, void *arg1, void *arg2)
 
 static bool check_and_recovery_gc_cb(kv_sec_info_t sector, void *arg1, void *arg2)
 {
-    (void)arg2;
     fdb_kvdb_t db = arg1;
 
     if (sector->check_ok && sector->status.dirty == FDB_SECTOR_DIRTY_GC) {
@@ -1662,7 +1585,6 @@ static bool check_and_recovery_gc_cb(kv_sec_info_t sector, void *arg1, void *arg
 
 static bool check_and_recovery_kv_cb(fdb_kv_t kv, void *arg1, void *arg2)
 {
-    (void)arg2;
     fdb_kvdb_t db = arg1;
 
     /* recovery the prepare deleted KV */
@@ -1678,10 +1600,9 @@ static bool check_and_recovery_kv_cb(fdb_kv_t kv, void *arg1, void *arg2)
     } else if (kv->status == FDB_KV_PRE_WRITE) {
         uint8_t status_table[KV_STATUS_TABLE_SIZE];
         /* the KV has not write finish, change the status to error */
-        //TODO Draw the state replacement diagram of exception handling
+        // TODO Draw the state replacement diagram of exception handling
         _fdb_write_status((fdb_db_t)db, kv->addr.start, status_table, FDB_KV_STATUS_NUM, FDB_KV_ERR_HDR, true);
-        /* Later records may still need recovery, even when no GC was requested. */
-        return false;
+        return true;
     } else if (kv->crc_is_ok && kv->status == FDB_KV_WRITE) {
 #ifdef FDB_KV_USING_CACHE
         /* update the cache when first load. If caching is disabled, this step is not performed */
@@ -1713,8 +1634,7 @@ static fdb_err_t _fdb_kv_load(fdb_kvdb_t db)
     /* all sector header check failed */
     if (check_failed_count == SECTOR_NUM) {
         FDB_INFO("All sector header is incorrect. Set it to default.\n");
-        /* all sectors were already formatted by check_sec_hdr_cb */
-        _kv_set_default(db, false);
+        fdb_kv_set_default(db);
     }
 
     /* check all sector header for recovery GC */
@@ -1745,55 +1665,55 @@ void fdb_kvdb_control(fdb_kvdb_t db, int cmd, void *arg)
     FDB_ASSERT(db);
 
     switch (cmd) {
-    case FDB_KVDB_CTRL_SET_SEC_SIZE:
-        /* this change MUST before database initialization */
-        FDB_ASSERT(db->parent.init_ok == false);
-        db->parent.sec_size = *(uint32_t *) arg;
-        break;
-    case FDB_KVDB_CTRL_GET_SEC_SIZE:
-        *(uint32_t *) arg = db->parent.sec_size;
-        break;
-    case FDB_KVDB_CTRL_SET_LOCK:
+        case FDB_KVDB_CTRL_SET_SEC_SIZE:
+            /* this change MUST before database initialization */
+            FDB_ASSERT(db->parent.init_ok == false);
+            db->parent.sec_size = *(uint32_t *)arg;
+            break;
+        case FDB_KVDB_CTRL_GET_SEC_SIZE:
+            *(uint32_t *)arg = db->parent.sec_size;
+            break;
+        case FDB_KVDB_CTRL_SET_LOCK:
 #if !defined(__ARMCC_VERSION) && defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
 #endif
-        db->parent.lock = (void (*)(fdb_db_t db)) arg;
+            db->parent.lock = (void (*)(fdb_db_t db))arg;
 #if !defined(__ARMCC_VERSION) && defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
-        break;
-    case FDB_KVDB_CTRL_SET_UNLOCK:
+            break;
+        case FDB_KVDB_CTRL_SET_UNLOCK:
 #if !defined(__ARMCC_VERSION) && defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
 #endif
-        db->parent.unlock = (void (*)(fdb_db_t db)) arg;
+            db->parent.unlock = (void (*)(fdb_db_t db))arg;
 #if !defined(__ARMCC_VERSION) && defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
-        break;
-    case FDB_KVDB_CTRL_SET_FILE_MODE:
+            break;
+        case FDB_KVDB_CTRL_SET_FILE_MODE:
 #ifdef FDB_USING_FILE_MODE
-        /* this change MUST before database initialization */
-        FDB_ASSERT(db->parent.init_ok == false);
-        db->parent.file_mode = *(bool *) arg;
+            /* this change MUST before database initialization */
+            FDB_ASSERT(db->parent.init_ok == false);
+            db->parent.file_mode = *(bool *)arg;
 #else
-        FDB_INFO("Error: set file mode Failed. Please defined the FDB_USING_FILE_MODE macro.");
+            FDB_INFO("Error: set file mode Failed. Please defined the FDB_USING_FILE_MODE macro.");
 #endif
-        break;
-    case FDB_KVDB_CTRL_SET_MAX_SIZE:
+            break;
+        case FDB_KVDB_CTRL_SET_MAX_SIZE:
 #ifdef FDB_USING_FILE_MODE
-        /* this change MUST before database initialization */
-        FDB_ASSERT(db->parent.init_ok == false);
-        db->parent.max_size = *(uint32_t *)arg;
+            /* this change MUST before database initialization */
+            FDB_ASSERT(db->parent.init_ok == false);
+            db->parent.max_size = *(uint32_t *)arg;
 #endif
-        break;
-    case FDB_KVDB_CTRL_SET_NOT_FORMAT:
-        /* this change MUST before database initialization */
-        FDB_ASSERT(db->parent.init_ok == false);
-        db->parent.not_formatable = *(bool *)arg;
-        break;
+            break;
+        case FDB_KVDB_CTRL_SET_NOT_FORMAT:
+            /* this change MUST before database initialization */
+            FDB_ASSERT(db->parent.init_ok == false);
+            db->parent.not_formatable = *(bool *)arg;
+            break;
     }
 }
 
@@ -1809,7 +1729,7 @@ void fdb_kvdb_control(fdb_kvdb_t db, int cmd, void *arg)
  * @return result
  */
 fdb_err_t fdb_kvdb_init(fdb_kvdb_t db, const char *name, const char *path, struct fdb_default_kv *default_kv,
-        void *user_data)
+                        void *user_data)
 {
     fdb_err_t result = FDB_NO_ERR;
     struct kvdb_sec_info sector;
@@ -1821,21 +1741,15 @@ fdb_err_t fdb_kvdb_init(fdb_kvdb_t db, const char *name, const char *path, struc
     /* must be aligned with write granularity */
     FDB_ASSERT((FDB_STR_KV_VALUE_MAX_SIZE * 8) % FDB_WRITE_GRAN == 0);
 
-    result = _fdb_init_ex((fdb_db_t) db, name, path, FDB_DB_TYPE_KV, user_data);
+    result = _fdb_init_ex((fdb_db_t)db, name, path, FDB_DB_TYPE_KV, user_data);
     if (result != FDB_NO_ERR) {
         goto __exit;
     }
 
-#if FDB_USING_READ_CACHE
-    /* the loading phase opens here: the initialization below may use the cache, and it
-     * is given back when the initialization ends (see fdb_kvdb_init's __exit) */
-    ((fdb_db_t)db)->read_cache_load = true;
-#endif
-
     /* lock the KVDB */
     db_lock(db);
 
-    db->gc_request = false;
+    db->gc_request        = false;
     db->in_recovery_check = false;
     if (default_kv) {
         db->default_kvs = *default_kv;
@@ -1845,12 +1759,12 @@ fdb_err_t fdb_kvdb_init(fdb_kvdb_t db, const char *name, const char *path, struc
     }
 
     { /* find the oldest sector address */
-        uint32_t sector_oldest_addr = 0;
+        uint32_t sector_oldest_addr                  = 0;
         fdb_sector_store_status_t last_sector_status = FDB_SECTOR_STORE_UNUSED;
 
         db_oldest_addr(db) = 0;
         sector_iterator(db, &sector, FDB_SECTOR_STORE_UNUSED, &sector_oldest_addr, &last_sector_status,
-                check_oldest_addr_cb, false);
+                        check_oldest_addr_cb, false);
         db_oldest_addr(db) = sector_oldest_addr;
         FDB_DEBUG("The oldest addr is @0x%08" PRIX32 "\n", db_oldest_addr(db));
     }
@@ -1861,7 +1775,7 @@ fdb_err_t fdb_kvdb_init(fdb_kvdb_t db, const char *name, const char *path, struc
     for (i = 0; i < FDB_SECTOR_CACHE_TABLE_SIZE; i++) {
         db->sector_cache_table[i].check_ok = false;
         db->sector_cache_table[i].empty_kv = FAILED_ADDR;
-        db->sector_cache_table[i].addr = FDB_DATA_UNUSED;
+        db->sector_cache_table[i].addr     = FDB_DATA_UNUSED;
     }
     for (i = 0; i < FDB_KV_CACHE_TABLE_SIZE; i++) {
         db->kv_cache_table[i].addr = FDB_DATA_UNUSED;
@@ -1884,12 +1798,6 @@ fdb_err_t fdb_kvdb_init(fdb_kvdb_t db, const char *name, const char *path, struc
     db_unlock(db);
 
 __exit:
-#if FDB_USING_READ_CACHE
-    /* the initialization is over: give the window back, so it is never kept beyond
-     * the phase which borrowed it. The load which follows (the application reading
-     * the database into its own cache) takes its own window, see fdb_kv_iterate() */
-    _fdb_read_cache_release((fdb_db_t)db);
-#endif
 
     _fdb_init_finish((fdb_db_t)db, result);
 
@@ -1905,10 +1813,7 @@ __exit:
  */
 fdb_err_t fdb_kvdb_deinit(fdb_kvdb_t db)
 {
-#if FDB_USING_READ_CACHE
-    _fdb_read_cache_release((fdb_db_t) db);
-#endif
-    _fdb_deinit((fdb_db_t) db);
+    _fdb_deinit((fdb_db_t)db);
 
     return FDB_NO_ERR;
 }
@@ -1926,10 +1831,10 @@ fdb_kv_iterator_t fdb_kv_iterator_init(fdb_kvdb_t db, fdb_kv_iterator_t itr)
     itr->curr_kv.addr.start = 0;
 
     /* If iterator statistics is needed */
-    itr->iterated_cnt = 0;
-    itr->iterated_obj_bytes = 0;
+    itr->iterated_cnt         = 0;
+    itr->iterated_obj_bytes   = 0;
     itr->iterated_value_bytes = 0;
-    itr->traversed_len = 0;
+    itr->traversed_len        = 0;
     /* Start from sector head */
     itr->sector_addr = db_oldest_addr(db);
     return itr;
@@ -1947,13 +1852,6 @@ bool fdb_kv_iterate(fdb_kvdb_t db, fdb_kv_iterator_t itr)
 {
     struct kvdb_sec_info sector;
     fdb_kv_t kv = &(itr->curr_kv);
-
-#if FDB_USING_READ_CACHE
-    /* this application driven iteration loads the database into the caller's own
-     * cache, so it may use the window; it is given back below when the iteration ends
-     * and a single key operation never allocates it at run time */
-    ((fdb_db_t)db)->read_cache_load = true;
-#endif
 
     do {
         if (read_sector_info(db, itr->sector_addr, &sector, false) == FDB_NO_ERR) {
@@ -1985,11 +1883,6 @@ bool fdb_kv_iterate(fdb_kvdb_t db, fdb_kv_iterator_t itr)
         itr->traversed_len += db_sec_size(db);
     } while ((itr->sector_addr = get_next_sector_addr(db, &sector, itr->traversed_len)) != FAILED_ADDR);
     /* Finally we have iterated all the KVs. */
-#if FDB_USING_READ_CACHE
-    /* the application has loaded the database, so the loading phase is over: give the
-     * window back and never allocate it again */
-    _fdb_read_cache_release((fdb_db_t) db);
-#endif
     return false;
 }
 
@@ -2020,8 +1913,7 @@ fdb_err_t fdb_kvdb_check(fdb_kvdb_t db)
     do {
         traversed_len += db_sec_size(db);
         result = read_sector_info(db, sec_addr, &sector, false);
-        if (result == FDB_NO_ERR)
-        {
+        if (result == FDB_NO_ERR) {
             /* sector has KV */
             if (sector.status.store == FDB_SECTOR_STORE_USING || sector.status.store == FDB_SECTOR_STORE_FULL) {
                 kv.addr.start = sector.addr + SECTOR_HDR_DATA_SIZE;

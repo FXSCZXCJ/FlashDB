@@ -37,15 +37,12 @@ int fal_init(void)
 
 __exit:
 
-    if ((result > 0) && (!init_ok))
-    {
+    if ((result > 0) && (!init_ok)) {
         init_ok = 1;
-        log_i("Flash Abstraction Layer (V%s) initialize success.", FAL_SW_VERSION);
-    }
-    else if(result <= 0)
-    {
+        fal_log_i("Flash Abstraction Layer (V%s) initialize success.", FAL_SW_VERSION);
+    } else if (result <= 0) {
         init_ok = 0;
-        log_e("Flash Abstraction Layer (V%s) initialize failed.", FAL_SW_VERSION);
+        fal_log_e("Flash Abstraction Layer (V%s) initialize failed.", FAL_SW_VERSION);
     }
 
     return result;
@@ -53,7 +50,7 @@ __exit:
 
 /**
  * Check if the FAL is initialized successfully
- * 
+ *
  * @return 0: not init or init failed; 1: init success
  */
 int fal_init_check(void)
